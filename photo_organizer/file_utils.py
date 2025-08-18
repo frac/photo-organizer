@@ -125,7 +125,7 @@ class FileOperations:
         if algorithm == "sha256":
             hash_obj = hashlib.sha256()
         elif algorithm == "md5":
-            hash_obj = hashlib.md5()
+            hash_obj = hashlib.md5(usedforsecurity=False)
         else:
             raise ValueError(f"Unsupported hash algorithm: {algorithm}")
 

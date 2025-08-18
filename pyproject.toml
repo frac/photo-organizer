@@ -72,4 +72,5 @@ dev = [
     "ruff>=0.12.8",
     "mypy>=1.8.0",
     "types-Pillow>=10.0.0",
+    "bandit>=1.8.6",
 ]

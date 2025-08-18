@@ -34,6 +34,7 @@ htmlcov/
 .tox/
 .nox/
 coverage.xml
+bandit-report.json
 
 # Virtual environments
 .env
