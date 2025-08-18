@@ -40,8 +40,8 @@ def cli(ctx):
     type=click.Path(path_type=Path),
     default="archive",
     help="Output/archive directory or path to local archive for backup "
-         "(default: archive). For backup operations, can be relative "
-         "(e.g., '.' from ~/pics will use ~/pics/archive)",
+    "(default: archive). For backup operations, can be relative "
+    "(e.g., '.' from ~/pics will use ~/pics/archive)",
 )
 @click.option("-v", "--verbose", is_flag=True, help="Enable verbose logging")
 @click.option(
@@ -89,9 +89,9 @@ def cli(ctx):
     multiple=True,
     metavar="DRIVE_PATH",
     help="Backup local archive to one or more backup drives. Specify drive "
-         "root paths (e.g., /media/drive1, /mnt/backup), not subdirectories. "
-         "The tool will automatically detect existing archive directories or "
-         "create them. Can be specified multiple times.",
+    "root paths (e.g., /media/drive1, /mnt/backup), not subdirectories. "
+    "The tool will automatically detect existing archive directories or "
+    "create them. Can be specified multiple times.",
 )
 def organize(
     input_dir: Optional[Path],
@@ -255,7 +255,7 @@ def config():
 @click.option(
     "--rename-pattern",
     help="File rename pattern (e.g., "
-         "{year}-{month:02d}-{day:02d}_{hour:02d}-{minute:02d}-{second:02d})",
+    "{year}-{month:02d}-{day:02d}_{hour:02d}-{minute:02d}-{second:02d})",
 )
 @click.option("--backup-drive-label", help="Add backup drive with label")
 @click.option("--backup-drive-path", help="Backup drive mount path")
