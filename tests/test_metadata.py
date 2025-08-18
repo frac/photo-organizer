@@ -35,7 +35,7 @@ def test_parse_exif_date_alternative_format(metadata_extractor):
     test_cases = [
         ("2023-12-25 14:30:45", datetime(2023, 12, 25, 14, 30, 45)),
         ("2023:12:25", datetime(2023, 12, 25)),
-        ("2023-12-25", datetime(2023, 12, 25))
+        ("2023-12-25", datetime(2023, 12, 25)),
     ]
 
     for date_string, expected in test_cases:
@@ -45,12 +45,7 @@ def test_parse_exif_date_alternative_format(metadata_extractor):
 
 def test_parse_exif_date_invalid_format(metadata_extractor):
     """Test handling of invalid date formats"""
-    invalid_dates = [
-        "invalid date",
-        "2023/12/25",  # Unsupported format
-        "",
-        None
-    ]
+    invalid_dates = ["invalid date", "2023/12/25", "", None]  # Unsupported format
 
     for invalid_date in invalid_dates:
         result = metadata_extractor._parse_exif_date(str(invalid_date))

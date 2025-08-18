@@ -108,7 +108,9 @@ class FileOperations:
                 new_checksum = self._calculate_checksum(target)
                 if original_checksum != new_checksum:
                     # This shouldn't happen with atomic rename, but check anyway
-                    raise ValueError("Rename verification failed: checksums don't match")
+                    raise ValueError(
+                        "Rename verification failed: checksums don't match"
+                    )
 
             self.logger.debug(f"Successfully renamed: {source} -> {target}")
             return True
@@ -117,17 +119,17 @@ class FileOperations:
             self.logger.error(f"Rename failed {source} -> {target}: {e}")
             return False
 
-    def _calculate_checksum(self, file_path: Path, algorithm: str = 'sha256') -> str:
+    def _calculate_checksum(self, file_path: Path, algorithm: str = "sha256") -> str:
         """Calculate file checksum"""
-        if algorithm == 'sha256':
+        if algorithm == "sha256":
             hash_obj = hashlib.sha256()
-        elif algorithm == 'md5':
+        elif algorithm == "md5":
             hash_obj = hashlib.md5()
         else:
             raise ValueError(f"Unsupported hash algorithm: {algorithm}")
 
         try:
-            with open(file_path, 'rb') as f:
+            with open(file_path, "rb") as f:
                 for chunk in iter(lambda: f.read(8192), b""):
                     hash_obj.update(chunk)
             return hash_obj.hexdigest()
@@ -135,8 +137,9 @@ class FileOperations:
             self.logger.error(f"Checksum calculation failed for {file_path}: {e}")
             raise
 
-    def verify_file_integrity(self, file_path: Path, expected_checksum: str,
-                            algorithm: str = 'sha256') -> bool:
+    def verify_file_integrity(
+        self, file_path: Path, expected_checksum: str, algorithm: str = "sha256"
+    ) -> bool:
         """Verify file integrity against expected checksum"""
         try:
             actual_checksum = self._calculate_checksum(file_path, algorithm)
@@ -144,7 +147,9 @@ class FileOperations:
         except Exception:
             return False
 
-    def create_backup(self, file_path: Path, backup_dir: Optional[Path] = None) -> Optional[Path]:
+    def create_backup(
+        self, file_path: Path, backup_dir: Optional[Path] = None
+    ) -> Optional[Path]:
         """Create backup of file"""
         if not self.config.create_backups:
             return None

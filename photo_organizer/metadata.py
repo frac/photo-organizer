@@ -8,12 +8,14 @@ import logging
 try:
     from PIL import Image
     from PIL.ExifTags import TAGS
+
     PILLOW_AVAILABLE = True
 except ImportError:
     PILLOW_AVAILABLE = False
 
 try:
     import exifread
+
     EXIFREAD_AVAILABLE = True
 except ImportError:
     EXIFREAD_AVAILABLE = False
@@ -23,10 +25,12 @@ class MetadataExtractor:
     """Extract metadata from image files using available Python libraries"""
 
     def __init__(self) -> None:
-        self.logger = logging.getLogger('photo_organizer.metadata')
+        self.logger = logging.getLogger("photo_organizer.metadata")
 
         if not PILLOW_AVAILABLE and not EXIFREAD_AVAILABLE:
-            self.logger.warning("Neither Pillow nor exifread available. Install one for EXIF support.")
+            self.logger.warning(
+                "Neither Pillow nor exifread available. Install one for EXIF support."
+            )
 
     def get_creation_date(self, file_path: Path) -> Optional[datetime]:
         """Extract creation date from image EXIF data"""
@@ -50,7 +54,9 @@ class MetadataExtractor:
                     self.logger.debug(f"Got creation date for {file_path.name}: {date}")
                     return date
             except Exception as e:
-                self.logger.debug(f"Method {method.__name__} failed for {file_path}: {e}")
+                self.logger.debug(
+                    f"Method {method.__name__} failed for {file_path}: {e}"
+                )
                 continue
 
         self.logger.warning(f"Could not extract creation date from {file_path}")
@@ -67,9 +73,9 @@ class MetadataExtractor:
 
                 # Common EXIF date tags in order of preference
                 date_tags = [
-                    'DateTimeOriginal',    # Camera shooting date
-                    'DateTimeDigitized',   # Date digitized
-                    'DateTime'             # Date modified
+                    "DateTimeOriginal",  # Camera shooting date
+                    "DateTimeDigitized",  # Date digitized
+                    "DateTime",  # Date modified
                 ]
 
                 for tag_name in date_tags:
@@ -89,14 +95,14 @@ class MetadataExtractor:
             return None
 
         try:
-            with open(file_path, 'rb') as f:
+            with open(file_path, "rb") as f:
                 tags = exifread.process_file(f)
 
                 # Common EXIF date tags in order of preference
                 date_tag_names = [
-                    'EXIF DateTimeOriginal',
-                    'EXIF DateTimeDigitized',
-                    'Image DateTime'
+                    "EXIF DateTimeOriginal",
+                    "EXIF DateTimeDigitized",
+                    "Image DateTime",
                 ]
 
                 for tag_name in date_tag_names:
@@ -126,10 +132,10 @@ class MetadataExtractor:
 
             # Common EXIF date formats
             formats = [
-                '%Y:%m:%d %H:%M:%S',  # Standard EXIF format
-                '%Y-%m-%d %H:%M:%S',  # Alternative format
-                '%Y:%m:%d',           # Date only
-                '%Y-%m-%d'            # Date only alternative
+                "%Y:%m:%d %H:%M:%S",  # Standard EXIF format
+                "%Y-%m-%d %H:%M:%S",  # Alternative format
+                "%Y:%m:%d",  # Date only
+                "%Y-%m-%d",  # Date only alternative
             ]
 
             for fmt in formats:

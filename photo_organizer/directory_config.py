@@ -22,7 +22,7 @@ class BackupDriveConfig:
     verify_sync: bool = True  # Check if drive has all files
 
     def __post_init__(self) -> None:
-        if self.mount_path and not isinstance(self.mount_path, Path):
+        if self.mount_path:
             self.mount_path = Path(self.mount_path)
 
 
@@ -57,7 +57,9 @@ class DirectoryConfig:
 
     # Processing settings
     extensions: Optional[List[str]] = None
-    rename_pattern: str = "{year}-{month:02d}-{day:02d}_{hour:02d}-{minute:02d}-{second:02d}"
+    rename_pattern: str = (
+        "{year}-{month:02d}-{day:02d}_{hour:02d}-{minute:02d}-{second:02d}"
+    )
     organize_into_folders: bool = True
     folder_pattern: str = "{year}/{year}_{month:02d}"
 
@@ -72,13 +74,12 @@ class DirectoryConfig:
     updated_at: Optional[str] = None
 
     def __post_init__(self) -> None:
-        if not isinstance(self.source_path, Path):
-            self.source_path = Path(self.source_path)
-        if not isinstance(self.output_dir, Path):
-            self.output_dir = Path(self.output_dir)
+        # Convert paths to Path objects
+        self.source_path = Path(self.source_path)
+        self.output_dir = Path(self.output_dir)
 
         if self.extensions is None:
-            self.extensions = ['jpg', 'jpeg', 'png', 'tiff', 'raw', 'cr2', 'nef', 'arw']
+            self.extensions = ["jpg", "jpeg", "png", "tiff", "raw", "cr2", "nef", "arw"]
 
         if self.backup_drives is None:
             self.backup_drives = []
@@ -121,10 +122,12 @@ class DirectoryConfigManager:
             return
 
         try:
-            with open(self.index_file, 'r') as f:
+            with open(self.index_file, "r") as f:
                 index_data = json.load(f)
 
-            for source_path_str, config_file in index_data.get("directories", {}).items():
+            for source_path_str, config_file in index_data.get(
+                "directories", {}
+            ).items():
                 config_path = self.config_dir / config_file
                 if config_path.exists():
                     config = self._load_config_file(config_path)
@@ -137,7 +140,7 @@ class DirectoryConfigManager:
     def _load_config_file(self, config_path: Path) -> Optional[DirectoryConfig]:
         """Load a single config file"""
         try:
-            with open(config_path, 'r') as f:
+            with open(config_path, "r") as f:
                 data = json.load(f)
 
             # Convert dict back to dataclass
@@ -173,18 +176,18 @@ class DirectoryConfigManager:
                 str(source_path): f"{self._path_to_filename(source_path)}.json"
                 for source_path in self._directory_configs.keys()
             },
-            "updated_at": datetime.now().isoformat()
+            "updated_at": datetime.now().isoformat(),
         }
 
-        with open(self.index_file, 'w') as f:
+        with open(self.index_file, "w") as f:
             json.dump(index_data, f, indent=2)
 
     def _path_to_filename(self, path: Union[str, Path]) -> str:
         """Convert a path to a safe filename"""
         path_str = str(path)
         # Handle Windows drive letters (C:\ -> C_)
-        if len(path_str) >= 3 and path_str[1:3] == ':\\':
-            path_str = path_str[0] + '_' + path_str[3:]
+        if len(path_str) >= 3 and path_str[1:3] == ":\\":
+            path_str = path_str[0] + "_" + path_str[3:]
         # Replace path separators and problematic characters
         safe_name = path_str.replace("\\", "_").replace("/", "_").replace(":", "_")
         safe_name = safe_name.replace(" ", "_").replace("~", "home")
@@ -208,7 +211,7 @@ class DirectoryConfigManager:
             config_filename = f"{self._path_to_filename(source_path_str)}.json"
             config_path = self.config_dir / config_filename
 
-            with open(config_path, 'w') as f:
+            with open(config_path, "w") as f:
                 # Convert to dict for JSON serialization
                 config_dict = self._config_to_dict(config)
                 json.dump(config_dict, f, indent=2)
@@ -282,14 +285,14 @@ class DirectoryConfigManager:
                     label="Secondary_HDD",
                     target_path="/Pictures/archive",
                     uuid="2345-6789-0123",
-                )
+                ),
             ],
             google_photos=GooglePhotosConfig(
                 enabled=True,
                 account_email="your@gmail.com",
                 album_name_pattern="Phone_{year}_{month:02d}",
-                album_description_pattern="Phone photos from {year}-{month:02d}"
-            )
+                album_description_pattern="Phone photos from {year}-{month:02d}",
+            ),
         )
         examples["phone_backup"] = phone_backup
 
@@ -306,14 +309,14 @@ class DirectoryConfigManager:
                     label="Secondary_HDD",
                     target_path="/Pictures/Son/archive",
                     uuid="2345-6789-0123",
-                )
+                ),
             ],
             google_photos=GooglePhotosConfig(
                 enabled=True,
                 account_email="your@gmail.com",
                 album_name_pattern="Son_{year}_{month:02d}",
-                album_description_pattern="Son's photos from {year}-{month:02d}"
-            )
+                album_description_pattern="Son's photos from {year}-{month:02d}",
+            ),
         )
         examples["son_camera"] = son_camera
 

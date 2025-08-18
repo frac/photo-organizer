@@ -20,10 +20,10 @@ def test_current_implementation_deletes_files_on_error(temp_dir, logger):
     # Setup config for move operation (not copy)
     config = Config(
         output_dir=temp_dir / "archive",
-        extensions=['jpg'],
+        extensions=["jpg"],
         dry_run=False,
         copy_mode=False,  # This is the dangerous mode
-        verify_checksums=True
+        verify_checksums=True,
     )
 
     organizer = PhotoOrganizer(config, logger)
@@ -59,7 +59,7 @@ def test_current_implementation_deletes_files_on_error(temp_dir, logger):
         result = organizer.process_file(test_file)
 
         # The operation should have failed
-        assert not result['success'], "Operation should have failed"
+        assert not result["success"], "Operation should have failed"
 
         # CRITICAL SAFETY CHECK: The original file should still exist!
         # This will FAIL with current implementation, proving the bug
@@ -107,8 +107,12 @@ def test_safe_operation_should_never_delete_source_on_failure(temp_dir, logger):
     assert not success, "Operation should have failed"
 
     # Source file should still exist and be intact
-    assert source_file.exists(), "Source file should still exist after failed safe operation"
+    assert (
+        source_file.exists()
+    ), "Source file should still exist after failed safe operation"
     assert source_file.read_text() == "safe operation test"
 
     # Target should not exist
-    assert not target_file.exists(), "Target file should not exist after failed operation"
+    assert (
+        not target_file.exists()
+    ), "Target file should not exist after failed operation"

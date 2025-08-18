@@ -661,8 +661,8 @@ def compare_backup_drives(
         if different_files:
             for diff in different_files[:10]:  # Show first 10
                 logger.info(f"  {diff['path']}")
-                checksum1 = str(diff['drive1']['checksum'])
-                checksum2 = str(diff['drive2']['checksum'])
+                checksum1 = str(diff["drive1"]["checksum"])  # type: ignore[index]
+                checksum2 = str(diff["drive2"]["checksum"])  # type: ignore[index]
                 logger.info(
                     f"    Drive 1: {diff['drive1']['size']:,} bytes, checksum: {checksum1[:16]}..."
                 )
@@ -852,8 +852,8 @@ def sync_backup_drives(
         if different_files:
             for diff in different_files[:10]:  # Show first 10
                 logger.info(f"  {diff['path']}")
-                checksum1 = str(diff['drive1']['checksum'])
-                checksum2 = str(diff['drive2']['checksum'])
+                checksum1 = str(diff["drive1"]["checksum"])  # type: ignore[index]
+                checksum2 = str(diff["drive2"]["checksum"])  # type: ignore[index]
                 logger.info(
                     f"    Drive 1: {diff['drive1']['size']:,} bytes, checksum: {checksum1[:16]}..."
                 )

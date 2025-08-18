@@ -10,8 +10,8 @@ def test_config_defaults():
     config = Config()
 
     assert config.output_dir == Path("archive")
-    assert 'jpg' in config.extensions
-    assert 'jpeg' in config.extensions
+    assert "jpg" in config.extensions
+    assert "jpeg" in config.extensions
     assert not config.dry_run
     assert not config.copy_mode
     assert config.verify_checksums
@@ -22,28 +22,28 @@ def test_config_custom_values():
     """Test configuration with custom values"""
     config = Config(
         output_dir=Path("custom_archive"),
-        extensions=['png', 'tiff'],
+        extensions=["png", "tiff"],
         dry_run=True,
-        copy_mode=True
+        copy_mode=True,
     )
 
     assert config.output_dir == Path("custom_archive")
-    assert config.extensions == ['png', 'tiff']
+    assert config.extensions == ["png", "tiff"]
     assert config.dry_run
     assert config.copy_mode
 
 
 def test_config_extension_normalization():
     """Test that extensions are normalized to lowercase without dots"""
-    config = Config(extensions=['.JPG', 'JPEG', '.png', 'TIFF'])
+    config = Config(extensions=[".JPG", "JPEG", ".png", "TIFF"])
 
-    expected = ['jpg', 'jpeg', 'png', 'tiff']
+    expected = ["jpg", "jpeg", "png", "tiff"]
     assert config.extensions == expected
 
 
 def test_is_supported_extension():
     """Test file extension support checking"""
-    config = Config(extensions=['jpg', 'png'])
+    config = Config(extensions=["jpg", "png"])
 
     assert config.is_supported_extension(Path("photo.jpg"))
     assert config.is_supported_extension(Path("photo.JPG"))

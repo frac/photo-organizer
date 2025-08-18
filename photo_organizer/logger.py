@@ -6,10 +6,12 @@ from pathlib import Path
 from typing import Optional
 
 
-def setup_logger(level: int = logging.INFO, log_file: Optional[Path] = None) -> logging.Logger:
+def setup_logger(
+    level: int = logging.INFO, log_file: Optional[Path] = None
+) -> logging.Logger:
     """Setup logger with console and optional file output"""
 
-    logger = logging.getLogger('photo_organizer')
+    logger = logging.getLogger("photo_organizer")
     logger.setLevel(level)
 
     # Clear any existing handlers
@@ -20,12 +22,10 @@ def setup_logger(level: int = logging.INFO, log_file: Optional[Path] = None) -> 
     console_handler.setLevel(level)
 
     # Create formatters
-    console_formatter = logging.Formatter(
-        '%(levelname)s: %(message)s'
-    )
+    console_formatter = logging.Formatter("%(levelname)s: %(message)s")
 
     file_formatter = logging.Formatter(
-        '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+        "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
     )
 
     console_handler.setFormatter(console_formatter)

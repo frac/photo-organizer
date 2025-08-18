@@ -23,7 +23,7 @@ def test_organizer_initialization(organizer, sample_config):
     conn = sqlite3.connect(organizer.processed_files_db)
     cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
     tables = [row[0] for row in cursor.fetchall()]
-    assert 'processed_files' in tables
+    assert "processed_files" in tables
     conn.close()
 
 
@@ -33,7 +33,7 @@ def test_get_file_checksum(organizer, sample_jpg):
 
     # Verify it's a valid SHA-256 hash
     assert len(checksum) == 64
-    assert all(c in '0123456789abcdef' for c in checksum)
+    assert all(c in "0123456789abcdef" for c in checksum)
 
     # Should be consistent
     checksum2 = organizer._get_file_checksum(sample_jpg)
@@ -70,7 +70,9 @@ def test_generate_target_path(organizer):
 
     target_path = organizer._generate_target_path(original_path, creation_date)
 
-    expected = organizer.config.output_dir / "2023" / "2023_12" / "2023-12-25_14-30-45.jpg"
+    expected = (
+        organizer.config.output_dir / "2023" / "2023_12" / "2023-12-25_14-30-45.jpg"
+    )
     assert target_path == expected
 
 
@@ -100,7 +102,9 @@ def test_handle_existing_file_no_conflict(organizer, sample_jpg, temp_dir):
     """Test handling when no existing file conflict"""
     target_path = temp_dir / "no_conflict.jpg"
 
-    can_proceed, conflict_type = organizer._handle_existing_file(sample_jpg, target_path)
+    can_proceed, conflict_type = organizer._handle_existing_file(
+        sample_jpg, target_path
+    )
 
     assert can_proceed
     assert conflict_type == "no_conflict"
@@ -116,7 +120,9 @@ def test_handle_existing_file_duplicate_content(organizer, temp_dir):
     source_path.write_text(content)
     target_path.write_text(content)
 
-    can_proceed, conflict_type = organizer._handle_existing_file(source_path, target_path)
+    can_proceed, conflict_type = organizer._handle_existing_file(
+        source_path, target_path
+    )
 
     assert not can_proceed
     assert conflict_type == "duplicate"
@@ -130,7 +136,9 @@ def test_handle_existing_file_name_conflict(organizer, temp_dir):
     source_path.write_text("source content")
     target_path.write_text("different content")
 
-    can_proceed, conflict_type = organizer._handle_existing_file(source_path, target_path)
+    can_proceed, conflict_type = organizer._handle_existing_file(
+        source_path, target_path
+    )
 
     assert can_proceed
     assert conflict_type == "name_conflict"
@@ -142,7 +150,7 @@ def test_is_in_archive_structure(organizer):
     archive_files = [
         Path("archive/2023/2023-12/photo.jpg"),
         Path("some/path/2023/2023-12/another.jpg"),
-        Path("2024/2024-01/test.jpg")
+        Path("2024/2024-01/test.jpg"),
     ]
 
     for file_path in archive_files:
@@ -152,7 +160,7 @@ def test_is_in_archive_structure(organizer):
     non_archive_files = [
         Path("random/photo.jpg"),
         Path("2023-photos/image.jpg"),
-        Path("photo.jpg")
+        Path("photo.jpg"),
     ]
 
     for file_path in non_archive_files:
@@ -166,9 +174,9 @@ def test_process_file_unsupported_extension(organizer, temp_dir):
 
     result = organizer.process_file(txt_file)
 
-    assert not result['success']
-    assert result['action'] == 'skipped'
-    assert result['reason'] == 'unsupported_extension'
+    assert not result["success"]
+    assert result["action"] == "skipped"
+    assert result["reason"] == "unsupported_extension"
 
 
 def test_process_file_already_in_archive(organizer, temp_dir):
@@ -181,8 +189,8 @@ def test_process_file_already_in_archive(organizer, temp_dir):
 
     result = organizer.process_file(archive_file)
 
-    assert not result['success']
-    assert result['reason'] == 'already_in_archive'
+    assert not result["success"]
+    assert result["reason"] == "already_in_archive"
 
 
 def test_process_file_dry_run_mode(organizer, sample_files, sample_config):
@@ -192,8 +200,8 @@ def test_process_file_dry_run_mode(organizer, sample_files, sample_config):
 
     result = organizer.process_file(sample_files[0])
 
-    if result['success']:
-        assert result['action'] == 'dry_run'
+    if result["success"]:
+        assert result["action"] == "dry_run"
         # File should not have been moved
         assert sample_files[0].exists()
 
@@ -205,7 +213,12 @@ def test_process_directory_statistics(organizer, sample_files):
     results = organizer.process_directory(input_dir)
 
     # Should have processed some files
-    total_operations = results['processed'] + results['skipped'] + results['duplicates'] + results['errors']
+    total_operations = (
+        results["processed"]
+        + results["skipped"]
+        + results["duplicates"]
+        + results["errors"]
+    )
     assert total_operations > 0
 
     # All counts should be non-negative
@@ -249,7 +262,9 @@ def test_safety_no_data_loss(organizer, sample_files, logger):
             for original_file in sample_files:
                 if original_file.name == original_name and original_file.exists():
                     current_checksum = organizer._get_file_checksum(original_file)
-                    assert current_checksum == original_checksum, f"Data corruption detected in {original_name}"
+                    assert (
+                        current_checksum == original_checksum
+                    ), f"Data corruption detected in {original_name}"
                     found = True
                     break
 
@@ -280,13 +295,14 @@ def test_process_file_rename_only_mode(organizer, sample_config, temp_dir):
 
     # Set file timestamp for predictable naming
     import os
+
     test_time = datetime(2023, 12, 25, 14, 30, 45).timestamp()
     os.utime(original_file, (test_time, test_time))
 
     result = organizer.process_file(original_file)
 
-    if result['success']:
-        assert result['action'] == 'renamed'
+    if result["success"]:
+        assert result["action"] == "renamed"
 
         # Original file should not exist
         assert not original_file.exists()
@@ -308,13 +324,14 @@ def test_process_file_rename_only_dry_run(organizer, sample_config, temp_dir):
 
     # Set file timestamp for predictable naming
     import os
+
     test_time = datetime(2023, 12, 25, 14, 30, 45).timestamp()
     os.utime(original_file, (test_time, test_time))
 
     result = organizer.process_file(original_file)
 
-    if result['success']:
-        assert result['action'] == 'dry_run'
+    if result["success"]:
+        assert result["action"] == "dry_run"
 
         # Original file should still exist in dry run
         assert original_file.exists()
@@ -322,7 +339,7 @@ def test_process_file_rename_only_dry_run(organizer, sample_config, temp_dir):
 
         # Target path should be in same directory
         expected_target = temp_dir / "2023-12-25_14-30-45.jpg"
-        assert result['target_path'] == str(expected_target)
+        assert result["target_path"] == str(expected_target)
 
 
 def test_rename_only_conflict_handling(organizer, sample_config, temp_dir):
@@ -339,13 +356,14 @@ def test_rename_only_conflict_handling(organizer, sample_config, temp_dir):
 
     # Set file timestamp for predictable naming
     import os
+
     test_time = datetime(2023, 12, 25, 14, 30, 45).timestamp()
     os.utime(original_file, (test_time, test_time))
 
     result = organizer.process_file(original_file)
 
-    if result['success']:
-        assert result['action'] == 'renamed'
+    if result["success"]:
+        assert result["action"] == "renamed"
 
         # Original file should not exist
         assert not original_file.exists()
@@ -374,13 +392,14 @@ def test_rename_only_duplicate_detection(organizer, sample_config, temp_dir):
 
     # Set file timestamp for predictable naming
     import os
+
     test_time = datetime(2023, 12, 25, 14, 30, 45).timestamp()
     os.utime(original_file, (test_time, test_time))
 
     result = organizer.process_file(original_file)
 
-    assert not result['success']
-    assert result['reason'] == 'duplicate'
+    assert not result["success"]
+    assert result["reason"] == "duplicate"
 
     # Both files should still exist
     assert original_file.exists()
@@ -395,6 +414,7 @@ def test_rename_only_vs_normal_mode_behavior(organizer, sample_config, temp_dir)
 
     # Set file timestamp
     import os
+
     test_time = datetime(2023, 12, 25, 14, 30, 45).timestamp()
     os.utime(original_file, (test_time, test_time))
 

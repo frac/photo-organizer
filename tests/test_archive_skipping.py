@@ -19,10 +19,10 @@ class TestArchiveSkipping:
         archive_dir = temp_dir / "archive"
         config = Config(
             output_dir=archive_dir,
-            extensions=['jpg'],
+            extensions=["jpg"],
             dry_run=False,
             copy_mode=False,
-            verify_checksums=True
+            verify_checksums=True,
         )
 
         organizer = PhotoOrganizer(config, logger)
@@ -59,13 +59,15 @@ class TestArchiveSkipping:
         results = organizer.process_directory(temp_dir)
 
         # Verify results
-        assert results['processed'] == 2, "Should process both non-archive files"
-        assert results['errors'] == 0, "Should have no errors"
+        assert results["processed"] == 2, "Should process both non-archive files"
+        assert results["errors"] == 0, "Should have no errors"
 
         # Verify the archive file was not processed
         # The archive file should still exist in its original location
         assert archive_file.exists(), "Archive file should not be moved/deleted"
-        assert archive_file.read_text() == "archived photo", "Archive file should be unchanged"
+        assert (
+            archive_file.read_text() == "archived photo"
+        ), "Archive file should be unchanged"
 
         # Verify the non-archive files were processed
         archive_dir / "2023" / "2023_12" / "2023-12-25_14-30-45_001.jpg"  # Should get suffix due to duplicate name
@@ -73,7 +75,9 @@ class TestArchiveSkipping:
 
         # At least one of the files should have been processed
         processed_files = list(archive_dir.rglob("*.jpg"))
-        assert len(processed_files) >= 2, f"Should have at least 2 files in archive, found: {processed_files}"
+        assert (
+            len(processed_files) >= 2
+        ), f"Should have at least 2 files in archive, found: {processed_files}"
 
     def test_is_inside_archive_dir_method(self, temp_dir, logger):
         """Test the _is_inside_archive_dir helper method directly"""
@@ -94,8 +98,14 @@ class TestArchiveSkipping:
         outside_file.touch()
 
         # Test the method
-        assert organizer._is_inside_archive_dir(inside_file.resolve(), archive_path) is True
-        assert organizer._is_inside_archive_dir(outside_file.resolve(), archive_path) is False
+        assert (
+            organizer._is_inside_archive_dir(inside_file.resolve(), archive_path)
+            is True
+        )
+        assert (
+            organizer._is_inside_archive_dir(outside_file.resolve(), archive_path)
+            is False
+        )
 
     def test_skips_archive_in_subdirectory_scan(self, temp_dir, logger):
         """Test that recursive scanning properly skips archive directory"""
@@ -107,9 +117,9 @@ class TestArchiveSkipping:
 
         config = Config(
             output_dir=archive_dir,
-            extensions=['jpg'],
+            extensions=["jpg"],
             dry_run=True,  # Use dry run to avoid actual file operations
-            copy_mode=False
+            copy_mode=False,
         )
 
         organizer = PhotoOrganizer(config, logger)
@@ -118,7 +128,11 @@ class TestArchiveSkipping:
         files = {
             temp_dir / "root.jpg": "root photo",
             subdir / "sub.jpg": "sub photo",
-            temp_dir / "archive" / "2023" / "2023_12" / "archived.jpg": "archived photo"
+            temp_dir
+            / "archive"
+            / "2023"
+            / "2023_12"
+            / "archived.jpg": "archived photo",
         }
 
         for file_path, content in files.items():
@@ -126,15 +140,19 @@ class TestArchiveSkipping:
             file_path.write_text(content)
 
         # Mock creation date
-        organizer.metadata_extractor.get_creation_date = lambda x: datetime(2023, 12, 25, 14, 30, 45)
+        organizer.metadata_extractor.get_creation_date = lambda x: datetime(
+            2023, 12, 25, 14, 30, 45
+        )
 
         # Process directory
         results = organizer.process_directory(temp_dir)
 
         # Should only process the non-archive files (2 files: root.jpg and sub.jpg)
         # In dry run mode, processed count reflects files that would be processed
-        assert results['processed'] == 2, f"Expected 2 files to be processed, got {results['processed']}"
-        assert results['errors'] == 0, "Should have no errors"
+        assert (
+            results["processed"] == 2
+        ), f"Expected 2 files to be processed, got {results['processed']}"
+        assert results["errors"] == 0, "Should have no errors"
 
     def test_archive_skipping_with_relative_paths(self, temp_dir, logger):
         """Test archive skipping works with relative paths"""
@@ -145,8 +163,8 @@ class TestArchiveSkipping:
         try:
             config = Config(
                 output_dir=Path("my_archive"),  # Relative path
-                extensions=['jpg'],
-                dry_run=True
+                extensions=["jpg"],
+                dry_run=True,
             )
 
             organizer = PhotoOrganizer(config, logger)
@@ -160,14 +178,16 @@ class TestArchiveSkipping:
             archive_file.write_text("archive content")
 
             # Mock creation date
-            organizer.metadata_extractor.get_creation_date = lambda x: datetime(2023, 12, 25, 14, 30, 45)
+            organizer.metadata_extractor.get_creation_date = lambda x: datetime(
+                2023, 12, 25, 14, 30, 45
+            )
 
             # Process current directory
             results = organizer.process_directory(Path("."))
 
             # Should process only the non-archive file
-            assert results['processed'] == 1, "Should process only the test file"
-            assert results['errors'] == 0, "Should have no errors"
+            assert results["processed"] == 1, "Should process only the test file"
+            assert results["errors"] == 0, "Should have no errors"
 
         finally:
             os.chdir(original_cwd)
@@ -177,9 +197,9 @@ class TestArchiveSkipping:
         archive_dir = temp_dir / "archive"
         config = Config(
             output_dir=archive_dir,
-            extensions=['jpg'],
+            extensions=["jpg"],
             dry_run=False,
-            copy_mode=True  # Use copy mode to keep originals
+            copy_mode=True,  # Use copy mode to keep originals
         )
 
         organizer = PhotoOrganizer(config, logger)
@@ -189,25 +209,35 @@ class TestArchiveSkipping:
         test_file.write_text("test photo content")
 
         # Mock creation date
-        organizer.metadata_extractor.get_creation_date = lambda x: datetime(2023, 12, 25, 14, 30, 45)
+        organizer.metadata_extractor.get_creation_date = lambda x: datetime(
+            2023, 12, 25, 14, 30, 45
+        )
 
         # Process directory first time
         results1 = organizer.process_directory(temp_dir)
-        assert results1['processed'] == 1, "First run should process 1 file"
+        assert results1["processed"] == 1, "First run should process 1 file"
 
         # Process directory second time
         results2 = organizer.process_directory(temp_dir)
-        assert results2['processed'] == 0, "Second run should process 0 files (already processed)"
-        assert results2['duplicates'] == 1, "Second run should detect 1 duplicate/already processed"
+        assert (
+            results2["processed"] == 0
+        ), "Second run should process 0 files (already processed)"
+        assert (
+            results2["duplicates"] == 1
+        ), "Second run should detect 1 duplicate/already processed"
 
         # Process directory third time
         results3 = organizer.process_directory(temp_dir)
-        assert results3['processed'] == 0, "Third run should process 0 files"
-        assert results3['duplicates'] == 1, "Third run should detect 1 duplicate/already processed"
+        assert results3["processed"] == 0, "Third run should process 0 files"
+        assert (
+            results3["duplicates"] == 1
+        ), "Third run should detect 1 duplicate/already processed"
 
         # Verify only expected files exist
         archive_files = list(archive_dir.rglob("*.jpg"))
-        assert len(archive_files) == 1, f"Should have exactly 1 file in archive, found: {archive_files}"
+        assert (
+            len(archive_files) == 1
+        ), f"Should have exactly 1 file in archive, found: {archive_files}"
 
         # Original file should still exist (copy mode)
         assert test_file.exists(), "Original file should still exist in copy mode"
@@ -215,11 +245,7 @@ class TestArchiveSkipping:
     def test_deeply_nested_archive_structure(self, temp_dir, logger):
         """Test archive skipping with deeply nested archive structures"""
         archive_dir = temp_dir / "photos" / "organized" / "archive"
-        config = Config(
-            output_dir=archive_dir,
-            extensions=['jpg'],
-            dry_run=True
-        )
+        config = Config(output_dir=archive_dir, extensions=["jpg"], dry_run=True)
 
         organizer = PhotoOrganizer(config, logger)
 
@@ -230,7 +256,7 @@ class TestArchiveSkipping:
             temp_dir / "photos" / "subfolder" / "level2.jpg",
             archive_dir / "2023" / "2023_01" / "archived1.jpg",
             archive_dir / "2023" / "2023_02" / "subfolder" / "archived2.jpg",
-            archive_dir / "2024" / "2024_01" / "archived3.jpg"
+            archive_dir / "2024" / "2024_01" / "archived3.jpg",
         ]
 
         for file_path in files_to_create:
@@ -238,22 +264,26 @@ class TestArchiveSkipping:
             file_path.write_text(f"content for {file_path.name}")
 
         # Mock creation date
-        organizer.metadata_extractor.get_creation_date = lambda x: datetime(2023, 12, 25, 14, 30, 45)
+        organizer.metadata_extractor.get_creation_date = lambda x: datetime(
+            2023, 12, 25, 14, 30, 45
+        )
 
         # Process the root directory
         results = organizer.process_directory(temp_dir)
 
         # Should process only the 3 non-archive files
-        assert results['processed'] == 3, f"Should process 3 non-archive files, got {results['processed']}"
-        assert results['errors'] == 0, "Should have no errors"
+        assert (
+            results["processed"] == 3
+        ), f"Should process 3 non-archive files, got {results['processed']}"
+        assert results["errors"] == 0, "Should have no errors"
 
     def test_archive_skipping_case_insensitive_extensions(self, temp_dir, logger):
         """Test that archive skipping works with case-insensitive extensions"""
         archive_dir = temp_dir / "archive"
         config = Config(
             output_dir=archive_dir,
-            extensions=['jpg', 'JPG', 'jpeg', 'JPEG'],
-            dry_run=True
+            extensions=["jpg", "JPG", "jpeg", "JPEG"],
+            dry_run=True,
         )
 
         organizer = PhotoOrganizer(config, logger)
@@ -267,7 +297,7 @@ class TestArchiveSkipping:
             archive_dir / "2023" / "2023_12" / "archived1.jpg",
             archive_dir / "2023" / "2023_12" / "archived2.JPG",
             archive_dir / "2023" / "2023_12" / "archived3.jpeg",
-            archive_dir / "2023" / "2023_12" / "archived4.JPEG"
+            archive_dir / "2023" / "2023_12" / "archived4.JPEG",
         ]
 
         for file_path in files:
@@ -275,11 +305,15 @@ class TestArchiveSkipping:
             file_path.write_text(f"content for {file_path.name}")
 
         # Mock creation date
-        organizer.metadata_extractor.get_creation_date = lambda x: datetime(2023, 12, 25, 14, 30, 45)
+        organizer.metadata_extractor.get_creation_date = lambda x: datetime(
+            2023, 12, 25, 14, 30, 45
+        )
 
         # Process directory
         results = organizer.process_directory(temp_dir)
 
         # Should process only the 4 non-archive files
-        assert results['processed'] == 4, f"Should process 4 non-archive files, got {results['processed']}"
-        assert results['errors'] == 0, "Should have no errors"
+        assert (
+            results["processed"] == 4
+        ), f"Should process 4 non-archive files, got {results['processed']}"
+        assert results["errors"] == 0, "Should have no errors"

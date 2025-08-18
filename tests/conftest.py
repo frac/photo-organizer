@@ -24,11 +24,11 @@ def sample_config(temp_dir):
     """Create a sample configuration for tests"""
     return Config(
         output_dir=temp_dir / "archive",
-        extensions=['jpg', 'jpeg', 'png'],
+        extensions=["jpg", "jpeg", "png"],
         dry_run=False,
         copy_mode=False,
         rename_only=False,
-        verify_checksums=True
+        verify_checksums=True,
     )
 
 
@@ -44,7 +44,7 @@ def sample_jpg(temp_dir):
     from PIL import Image
 
     # Create a simple test image
-    img = Image.new('RGB', (100, 100), color='red')
+    img = Image.new("RGB", (100, 100), color="red")
 
     # Add fake EXIF data (this is limited without proper EXIF writing)
     file_path = temp_dir / "test_photo.jpg"
@@ -52,6 +52,7 @@ def sample_jpg(temp_dir):
 
     # Set file timestamp to a known date for testing
     import os
+
     test_time = datetime(2023, 12, 25, 14, 30, 45).timestamp()
     os.utime(file_path, (test_time, test_time))
 
@@ -67,7 +68,7 @@ def sample_files(temp_dir):
     test_dates = [
         datetime(2023, 1, 15, 10, 30, 0),
         datetime(2023, 6, 20, 16, 45, 30),
-        datetime(2024, 3, 10, 9, 15, 20)
+        datetime(2024, 3, 10, 9, 15, 20),
     ]
 
     for i, test_date in enumerate(test_dates):
@@ -76,6 +77,7 @@ def sample_files(temp_dir):
 
         # Set file timestamp
         import os
+
         timestamp = test_date.timestamp()
         os.utime(file_path, (timestamp, timestamp))
         files.append(file_path)

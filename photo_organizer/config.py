@@ -20,15 +20,14 @@ class Config:
 
     def __post_init__(self) -> None:
         if self.extensions is None:
-            self.extensions = ['jpg', 'jpeg', 'png', 'tiff', 'raw', 'cr2', 'nef', 'arw']
+            self.extensions = ["jpg", "jpeg", "png", "tiff", "raw", "cr2", "nef", "arw"]
 
         # Normalize extensions to lowercase
-        self.extensions = [ext.lower().lstrip('.') for ext in self.extensions]
+        self.extensions = [ext.lower().lstrip(".") for ext in self.extensions]
 
-        # Ensure output_dir is a Path object
-        if not isinstance(self.output_dir, Path):
-            self.output_dir = Path(self.output_dir)
+        # Ensure output_dir is a Path object (convert if needed)
+        self.output_dir = Path(self.output_dir)
 
     def is_supported_extension(self, file_path: Path) -> bool:
         """Check if file extension is supported"""
-        return file_path.suffix.lower().lstrip('.') in (self.extensions or [])
+        return file_path.suffix.lower().lstrip(".") in (self.extensions or [])

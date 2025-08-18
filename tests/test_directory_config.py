@@ -21,9 +21,7 @@ class TestBackupDriveConfig:
     def test_backup_drive_config_creation(self):
         """Test creating a basic backup drive config"""
         config = BackupDriveConfig(
-            label="Test Drive",
-            uuid="1234-5678",
-            mount_path="/media/drive1"
+            label="Test Drive", uuid="1234-5678", mount_path="/media/drive1"
         )
 
         assert config.label == "Test Drive"
@@ -46,20 +44,14 @@ class TestBackupDriveConfig:
 
     def test_backup_drive_config_post_init_string_path(self):
         """Test that string mount_path is converted to Path"""
-        config = BackupDriveConfig(
-            label="Test Drive",
-            mount_path="/media/drive1"
-        )
+        config = BackupDriveConfig(label="Test Drive", mount_path="/media/drive1")
 
         assert isinstance(config.mount_path, Path)
         assert config.mount_path == Path("/media/drive1")
 
     def test_backup_drive_config_post_init_none_path(self):
         """Test that None mount_path remains None"""
-        config = BackupDriveConfig(
-            label="Test Drive",
-            mount_path=None
-        )
+        config = BackupDriveConfig(label="Test Drive", mount_path=None)
 
         assert config.mount_path is None
 
@@ -72,7 +64,7 @@ class TestGooglePhotosConfig:
         config = GooglePhotosConfig(
             account_email="test@gmail.com",
             credentials_file="/path/to/creds.json",
-            enabled=True
+            enabled=True,
         )
 
         assert config.account_email == "test@gmail.com"
@@ -102,15 +94,17 @@ class TestDirectoryConfig:
     def test_directory_config_creation(self):
         """Test creating a basic directory config"""
         config = DirectoryConfig(
-            source_path="/path/to/photos",
-            output_dir="/path/to/archive"
+            source_path="/path/to/photos", output_dir="/path/to/archive"
         )
 
         assert config.source_path == Path("/path/to/photos")
         assert config.output_dir == Path("/path/to/archive")
         assert config.organize_into_folders is True
         assert config.folder_pattern == "{year}/{year}_{month:02d}"
-        assert config.rename_pattern == "{year}-{month:02d}-{day:02d}_{hour:02d}-{minute:02d}-{second:02d}"
+        assert (
+            config.rename_pattern
+            == "{year}-{month:02d}-{day:02d}_{hour:02d}-{minute:02d}-{second:02d}"
+        )
 
     def test_directory_config_post_init_string_paths(self):
         """Test that string paths are converted to Path objects"""
@@ -125,7 +119,16 @@ class TestDirectoryConfig:
         """Test that default values are set correctly"""
         config = DirectoryConfig(source_path="/path/to/photos")
 
-        assert config.extensions == ['jpg', 'jpeg', 'png', 'tiff', 'raw', 'cr2', 'nef', 'arw']
+        assert config.extensions == [
+            "jpg",
+            "jpeg",
+            "png",
+            "tiff",
+            "raw",
+            "cr2",
+            "nef",
+            "arw",
+        ]
         assert isinstance(config.backup_drives, list)
         assert len(config.backup_drives) == 0
         assert isinstance(config.google_photos, GooglePhotosConfig)
@@ -171,8 +174,8 @@ class TestDirectoryConfigManager:
 
     def test_config_manager_default_config_dir(self):
         """Test config manager uses default config directory"""
-        with patch('pathlib.Path.home') as mock_home:
-            with patch('pathlib.Path.mkdir') as mock_mkdir:
+        with patch("pathlib.Path.home") as mock_home:
+            with patch("pathlib.Path.mkdir") as mock_mkdir:
                 mock_home.return_value = Path("/home/test")
                 manager = DirectoryConfigManager()
 
@@ -188,11 +191,7 @@ class TestDirectoryConfigManager:
     def test_load_index_with_file(self, config_manager):
         """Test loading index from existing file"""
         # Create a mock index file
-        index_data = {
-            "directories": {
-                "/path/to/photos": "photos_config.json"
-            }
-        }
+        index_data = {"directories": {"/path/to/photos": "photos_config.json"}}
 
         # Mock the config file content
         config_data = {
@@ -200,14 +199,14 @@ class TestDirectoryConfigManager:
             "output_dir": "archive",
             "extensions": ["jpg", "png"],
             "backup_drives": [],
-            "google_photos": {}
+            "google_photos": {},
         }
 
-        with patch('builtins.open', mock_open()) as mock_file:
-            with patch('pathlib.Path.exists') as mock_exists:
+        with patch("builtins.open", mock_open()) as mock_file:
+            with patch("pathlib.Path.exists") as mock_exists:
                 mock_file.return_value.__enter__.return_value.read.side_effect = [
                     json.dumps(index_data),
-                    json.dumps(config_data)
+                    json.dumps(config_data),
                 ]
                 # Mock that both index file and config file exist
                 mock_exists.return_value = True
@@ -220,8 +219,10 @@ class TestDirectoryConfigManager:
 
     def test_load_index_corrupted_file(self, config_manager):
         """Test loading index with corrupted JSON"""
-        with patch('builtins.open', mock_open()) as mock_file:
-            mock_file.return_value.__enter__.return_value.read.return_value = "invalid json"
+        with patch("builtins.open", mock_open()) as mock_file:
+            mock_file.return_value.__enter__.return_value.read.return_value = (
+                "invalid json"
+            )
 
             # Should not raise exception, just log warning
             config_manager._load_index()
@@ -238,17 +239,16 @@ class TestDirectoryConfigManager:
                 {
                     "label": "Test Drive",
                     "uuid": "1234-5678",
-                    "target_path": "/backup/archive"
+                    "target_path": "/backup/archive",
                 }
             ],
-            "google_photos": {
-                "enabled": True,
-                "account_email": "test@gmail.com"
-            }
+            "google_photos": {"enabled": True, "account_email": "test@gmail.com"},
         }
 
-        with patch('builtins.open', mock_open()) as mock_file:
-            mock_file.return_value.__enter__.return_value.read.return_value = json.dumps(config_data)
+        with patch("builtins.open", mock_open()) as mock_file:
+            mock_file.return_value.__enter__.return_value.read.return_value = (
+                json.dumps(config_data)
+            )
 
             config_path = Path("/tmp/test_config.json")
             config = config_manager._load_config_file(config_path)
@@ -262,8 +262,10 @@ class TestDirectoryConfigManager:
 
     def test_load_config_file_failure(self, config_manager):
         """Test loading config file with invalid JSON"""
-        with patch('builtins.open', mock_open()) as mock_file:
-            mock_file.return_value.__enter__.return_value.read.return_value = "invalid json"
+        with patch("builtins.open", mock_open()) as mock_file:
+            mock_file.return_value.__enter__.return_value.read.return_value = (
+                "invalid json"
+            )
 
             config_path = Path("/tmp/test_config.json")
             config = config_manager._load_config_file(config_path)
@@ -276,16 +278,8 @@ class TestDirectoryConfigManager:
             "source_path": "/path/to/photos",
             "output_dir": "archive",
             "extensions": ["jpg", "png"],
-            "backup_drives": [
-                {
-                    "label": "Test Drive",
-                    "uuid": "1234-5678"
-                }
-            ],
-            "google_photos": {
-                "enabled": True,
-                "account_email": "test@gmail.com"
-            }
+            "backup_drives": [{"label": "Test Drive", "uuid": "1234-5678"}],
+            "google_photos": {"enabled": True, "account_email": "test@gmail.com"},
         }
 
         config = config_manager._dict_to_config(data)
@@ -302,7 +296,7 @@ class TestDirectoryConfigManager:
         test_config = DirectoryConfig(source_path="/test/path")
         config_manager._directory_configs["/test/path"] = test_config
 
-        with patch('builtins.open', mock_open()) as mock_file:
+        with patch("builtins.open", mock_open()) as mock_file:
             config_manager._save_index()
 
             # Verify the file was opened for writing
@@ -313,9 +307,14 @@ class TestDirectoryConfigManager:
     def test_path_to_filename(self, config_manager):
         """Test converting paths to safe filenames"""
         # Test various path formats
-        assert config_manager._path_to_filename("/home/user/photos") == "home_user_photos"
+        assert (
+            config_manager._path_to_filename("/home/user/photos") == "home_user_photos"
+        )
         assert config_manager._path_to_filename("C:\\Users\\Photos") == "C_Users_Photos"
-        assert config_manager._path_to_filename("~/Pictures/My Photos") == "home_Pictures_My_Photos"
+        assert (
+            config_manager._path_to_filename("~/Pictures/My Photos")
+            == "home_Pictures_My_Photos"
+        )
         assert config_manager._path_to_filename("/path/with:colon") == "path_with_colon"
 
     def test_get_config_existing(self, config_manager):
@@ -335,7 +334,7 @@ class TestDirectoryConfigManager:
         """Test setting configuration successfully"""
         test_config = DirectoryConfig(source_path="/test/path")
 
-        with patch('builtins.open', mock_open()):
+        with patch("builtins.open", mock_open()):
             success = config_manager.set_config(test_config)
 
             assert success is True
@@ -346,7 +345,7 @@ class TestDirectoryConfigManager:
         """Test setting configuration with error"""
         test_config = DirectoryConfig(source_path="/test/path")
 
-        with patch('builtins.open', side_effect=Exception("Permission denied")):
+        with patch("builtins.open", side_effect=Exception("Permission denied")):
             success = config_manager.set_config(test_config)
 
             assert success is False
@@ -354,14 +353,10 @@ class TestDirectoryConfigManager:
     def test_config_to_dict(self, config_manager):
         """Test converting DirectoryConfig to dictionary"""
         test_config = DirectoryConfig(
-            source_path="/test/path",
-            output_dir="/test/archive"
+            source_path="/test/path", output_dir="/test/archive"
         )
         test_config.backup_drives = [
-            BackupDriveConfig(
-                label="Test Drive",
-                mount_path="/media/drive1"
-            )
+            BackupDriveConfig(label="Test Drive", mount_path="/media/drive1")
         ]
 
         config_dict = config_manager._config_to_dict(test_config)
@@ -393,8 +388,8 @@ class TestDirectoryConfigManager:
         test_config = DirectoryConfig(source_path="/test/path")
         config_manager._directory_configs["/test/path"] = test_config
 
-        with patch('pathlib.Path.exists', return_value=True):
-            with patch('pathlib.Path.unlink'):
+        with patch("pathlib.Path.exists", return_value=True):
+            with patch("pathlib.Path.unlink"):
                 success = config_manager.remove_config("/test/path")
 
                 assert success is True
@@ -410,8 +405,8 @@ class TestDirectoryConfigManager:
         test_config = DirectoryConfig(source_path="/test/path")
         config_manager._directory_configs["/test/path"] = test_config
 
-        with patch('pathlib.Path.unlink', side_effect=Exception("Permission denied")):
-            with patch('pathlib.Path.exists', return_value=True):
+        with patch("pathlib.Path.unlink", side_effect=Exception("Permission denied")):
+            with patch("pathlib.Path.exists", return_value=True):
                 success = config_manager.remove_config("/test/path")
 
                 assert success is False
@@ -431,4 +426,3 @@ class TestDirectoryConfigManager:
         son_config = examples["son_camera"]
         assert son_config.source_path == Path("~/Pictures/Son_camera")
         assert son_config.google_photos.album_name_pattern == "Son_{year}_{month:02d}"
-

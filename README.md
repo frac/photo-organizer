@@ -316,6 +316,61 @@ uv run black .
 uv run ruff check .
 ```
 
+## Contributing
+
+![CI Status](https://github.com/frac/photo-organizer/workflows/CI/badge.svg)
+
+We welcome contributions! This project uses automated CI/CD to ensure code quality.
+
+### Development Setup
+
+```bash
+# Clone the repository
+git clone https://github.com/frac/photo-organizer.git
+cd photo-organizer
+
+# Install development dependencies
+make dev
+
+# Run tests to ensure everything works
+make test
+```
+
+### Code Quality Standards
+
+All code must pass our CI checks:
+
+- **Tests**: All 84+ tests must pass (`make test`)
+- **Linting**: Code must pass ruff and black checks (`make lint`)
+- **Type Checking**: MyPy type checking encouraged (`uv run mypy photo_organizer/`)
+- **Security**: Bandit security scanning in CI
+
+### Pull Request Process
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Make your changes
+4. Ensure all tests pass (`make test`)
+5. Format your code (`make format`)
+6. Commit your changes (`git commit -m 'Add amazing feature'`)
+7. Push to the branch (`git push origin feature/amazing-feature`)
+8. Open a Pull Request
+
+### CI/CD Pipeline
+
+Our GitHub Actions workflow automatically:
+- Tests against Python 3.11 and 3.12
+- Runs linting and security scans
+- Generates code coverage reports
+- Builds releases for tagged commits
+
+### Safety First
+
+This is a photo organization tool - **data safety is paramount**:
+- Never introduce changes that could cause data loss
+- All safety-critical operations must have comprehensive tests
+- New features should maintain the "safety first" principle
+
 ## License
 
 MIT License - feel free to modify and share!
