@@ -151,7 +151,7 @@ class TestDriveSynchronizer:
         target_file = self.drive2_path / "photo1_copy.jpg"
 
         # Mock checksum calculation to simulate verification failure
-        with patch.object(synchronizer, "_calculate_checksum") as mock_checksum:
+        with patch.object(synchronizer, "_get_file_checksum") as mock_checksum:
             mock_checksum.side_effect = ["abc123", "def456"]  # Different checksums
 
             result = synchronizer._safe_copy_file(source_file, target_file)
@@ -274,8 +274,8 @@ class TestDriveSyncIntegration:
             full_path.parent.mkdir(parents=True, exist_ok=True)
             full_path.write_bytes(content)
 
-    @patch("photo_organizer.drive_comparison.DriveScanner")
-    @patch("photo_organizer.drive_comparison.DriveSynchronizer")
+    @patch("photo_organizer.drive_operations.DriveScanner")
+    @patch("photo_organizer.drive_operations.DriveSynchronizer")
     def test_sync_backup_drives_integration(self, mock_sync_class, mock_scanner_class):
         """Test full drive synchronization integration"""
         # Mock scanner behavior
@@ -309,9 +309,10 @@ class TestDriveSyncIntegration:
         mock_synchronizer.sync_drives.return_value = {
             "files_copied_to_drive1": 2,
             "files_copied_to_drive2": 2,
+            "bytes_copied_to_drive1": 200,
+            "bytes_copied_to_drive2": 200,
             "files_skipped": 1,
             "errors": 0,
-            "bytes_copied": 400,
         }
 
         # Run synchronization

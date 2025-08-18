@@ -65,7 +65,8 @@ class FileOperations:
                 original_checksum = self._calculate_checksum(source)
 
             # ALWAYS use safe copy-then-delete approach for maximum safety
-            # Never use shutil.move() which can delete source before ensuring target is safe
+            # Never use shutil.move() which can delete source before ensuring
+            # target is safe
 
             # Copy to destination first
             shutil.copy2(source, target)

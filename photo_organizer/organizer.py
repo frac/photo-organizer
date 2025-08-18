@@ -65,7 +65,8 @@ class PhotoOrganizer:
 
         conn = sqlite3.connect(self.processed_files_db)
         cursor = conn.execute(
-            "SELECT new_path, original_checksum FROM processed_files WHERE original_path = ?",
+            "SELECT new_path, original_checksum FROM processed_files "
+            "WHERE original_path = ?",
             (str(file_path),),
         )
         result = cursor.fetchone()

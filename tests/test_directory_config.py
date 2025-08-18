@@ -175,7 +175,7 @@ class TestDirectoryConfigManager:
     def test_config_manager_default_config_dir(self):
         """Test config manager uses default config directory"""
         with patch("pathlib.Path.home") as mock_home:
-            with patch("pathlib.Path.mkdir") as mock_mkdir:
+            with patch("pathlib.Path.mkdir"):
                 mock_home.return_value = Path("/home/test")
                 manager = DirectoryConfigManager()
 

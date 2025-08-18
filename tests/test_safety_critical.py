@@ -176,7 +176,8 @@ class TestCriticalSafety:
                 # First call (before operation) - return correct checksum
                 return original_calculate_checksum(file_path, algorithm)
             else:
-                # Second call (verification of target) - return wrong checksum to simulate corruption
+                # Second call (verification of target) - return wrong checksum to
+                # simulate corruption
                 return "corrupted_checksum"
 
         organizer.file_ops._calculate_checksum = mock_checksum
@@ -199,7 +200,8 @@ class TestCriticalSafety:
 
     def test_atomic_operations_no_partial_state(self, temp_dir, logger):
         """
-        CRITICAL: Operations must be atomic - no partial state where file is moved but not verified
+        CRITICAL: Operations must be atomic - no partial state where file is
+        moved but not verified
         """
         config = Config(
             output_dir=temp_dir / "archive",

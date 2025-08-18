@@ -70,7 +70,8 @@ class TestArchiveSkipping:
         ), "Archive file should be unchanged"
 
         # Verify the non-archive files were processed
-        archive_dir / "2023" / "2023_12" / "2023-12-25_14-30-45_001.jpg"  # Should get suffix due to duplicate name
+        archive_dir / "2023" / "2023_12" / "2023-12-25_14-30-45_001.jpg"  # Should
+        # get suffix due to duplicate name
         archive_dir / "2023" / "2023_12" / "2023-12-26_15-45-30.jpg"
 
         # At least one of the files should have been processed
@@ -193,7 +194,8 @@ class TestArchiveSkipping:
             os.chdir(original_cwd)
 
     def test_no_infinite_loops_with_archive_scanning(self, temp_dir, logger):
-        """Test that processing the same directory multiple times doesn't cause issues"""
+        """Test that processing the same directory multiple times doesn't
+        cause issues"""
         archive_dir = temp_dir / "archive"
         config = Config(
             output_dir=archive_dir,

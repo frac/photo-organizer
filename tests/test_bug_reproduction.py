@@ -65,7 +65,8 @@ def test_current_implementation_deletes_files_on_error(temp_dir, logger):
         # This will FAIL with current implementation, proving the bug
         assert test_file.exists(), (
             "CRITICAL BUG: Original file was deleted even though operation failed! "
-            f"File {test_file} no longer exists. This proves the current implementation "
+            f"File {test_file} no longer exists. This proves the current "
+            "implementation "
             "is unsafe and can lose user data."
         )
 

@@ -33,6 +33,7 @@ cover/
 htmlcov/
 .tox/
 .nox/
+coverage.xml
 
 # Virtual environments
 .env

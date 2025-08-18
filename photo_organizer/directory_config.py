@@ -62,6 +62,8 @@ class DirectoryConfig:
     )
     organize_into_folders: bool = True
     folder_pattern: str = "{year}/{year}_{month:02d}"
+    copy_mode: bool = False
+    rename_only: bool = False
 
     # Backup drives
     backup_drives: Optional[List[BackupDriveConfig]] = None
@@ -101,7 +103,8 @@ class DirectoryConfigManager:
         """Initialize config manager
 
         Args:
-            config_dir: Directory to store config files. Defaults to ~/.config/photo-organizer/
+            config_dir: Directory to store config files.
+                Defaults to ~/.config/photo-organizer/
         """
         if config_dir is None:
             config_dir = Path.home() / ".config" / "photo-organizer"
